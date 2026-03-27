@@ -2,7 +2,7 @@ name: LuckyBlockRace
 version: 1.0
 main: com.eaglestudios.LuckyBlockRace
 api-version: '1.21'
-author: LuckyRace
+author: HEMO0
 description: A lucky block race game plugin
 softdepend: [Vault]
 

@@ -1,0 +1,43 @@
+prefix: '&6[&eLuckyRace&6] &r'
+
+min-players: 2
+max-players: 16
+countdown-seconds: 10
+game-duration-seconds: 300
+
+lucky-block:
+  material: SPONGE
+  glow: true
+  name: '&6&lLucky Block'
+  lore:
+    - '&7Break me for a surprise!'
+
+checkpoint:
+  material: END_PORTAL_FRAME
+  name: '&e&lCheckpoint'
+  lore:
+    - '&7Touch to reach the next checkpoint!'
+
+rewards:
+  first-place:
+    - 'eco give %player% 1000'
+    - 'give %player% diamond 5'
+  second-place:
+    - 'eco give %player% 500'
+    - 'give %player% diamond 3'
+  third-place:
+    - 'eco give %player% 250'
+    - 'give %player% diamond 1'
+
+messages:
+  join-success: '&aYou joined the race!'
+  join-failed: '&cCould not join the race!'
+  leave-success: '&aYou left the race!'
+  game-starting: '&eGame starting in %time% seconds...'
+  game-started: '&aThe race has begun! Break lucky blocks and reach checkpoints!'
+  game-ended: '&6The race has ended!'
+  checkpoint-reached: '&aCheckpoint reached! &e(%checkpoint%/%total%)'
+  winner-announce: '&6&l%player% won the race!'
+  not-in-game: '&cYou are not in a game!'
+  game-full: '&cThis game is already full!'
+  no-arena: '&cNo arena available!'
