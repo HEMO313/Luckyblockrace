@@ -1,0 +1,22 @@
+name: LuckyBlockRace
+version: 1.0
+main: com.luckyrace.LuckyBlockRace
+api-version: '1.21'
+author: LuckyRace
+description: A lucky block race game plugin
+softdepend: [Vault]
+
+commands:
+  luckyrace:
+    description: Main command for Lucky Race
+    usage: /luckyrace [setup|join|leave|list]
+    permission: luckyrace.use
+    aliases: [lr]
+
+permissions:
+  luckyrace.use:
+    description: Allows using the luckyrace command
+    default: true
+  luckyrace.admin:
+    description: Allows using admin commands
+    default: op
