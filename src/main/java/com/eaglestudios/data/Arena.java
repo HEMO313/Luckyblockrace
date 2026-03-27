@@ -1,4 +1,4 @@
-package com.luckyrace.data;
+package com.eaglestudios.data;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -22,10 +22,11 @@ public class Arena {
     private List<Checkpoint> checkpoints = new ArrayList<>();
     private List<Location> luckyBlockLocations = new ArrayList<>();
     private boolean enabled = false;
-    private String worldName;
+    private String templateWorldName;
 
     public Arena(String name) {
         this.name = name;
         this.displayName = name;
+        this.templateWorldName = "template_" + name;
     }
 }

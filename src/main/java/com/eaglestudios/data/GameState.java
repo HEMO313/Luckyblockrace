@@ -1,4 +1,4 @@
-package com.luckyrace.data;
+package com.eaglestudios.data;
 
 public enum GameState {
     WAITING,

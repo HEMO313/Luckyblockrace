@@ -1,4 +1,4 @@
-package com.luckyrace;
+package com.eaglestudios;
 
 import org.bukkit.Material;
 import org.bukkit.configuration.file.FileConfiguration;

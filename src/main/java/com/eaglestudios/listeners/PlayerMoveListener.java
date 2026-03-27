@@ -1,8 +1,8 @@
-package com.luckyrace.listeners;
+package com.eaglestudios.listeners;
 
-import com.luckyrace.LuckyBlockRace;
-import com.luckyrace.data.GameSession;
-import com.luckyrace.data.GameState;
+import com.eaglestudios.LuckyBlockRace;
+import com.eaglestudios.data.GameSession;
+import com.eaglestudios.data.GameState;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;

@@ -1,17 +1,12 @@
-package com.luckyrace;
+package com.eaglestudios;
 
-import com.luckyrace.data.GameSession;
-import com.luckyrace.data.GameState;
+import com.eaglestudios.data.GameSession;
+import com.eaglestudios.data.GameState;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
-import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scoreboard.DisplaySlot;
-import org.bukkit.scoreboard.Objective;
-import org.bukkit.scoreboard.Scoreboard;
 import org.bukkit.scoreboard.ScoreboardManager;
 
 import java.util.HashMap;
@@ -44,7 +39,7 @@ public class GameManager {
             return;
         }
 
-        com.luckyrace.data.Arena arena = plugin.getArenaManager().getArena(arenaName);
+        com.eaglestudios.data.Arena arena = plugin.getArenaManager().getArena(arenaName);
         if (arena == null) {
             player.sendMessage(ChatColor.RED + "Arena not found: " + arenaName);
             return;
@@ -61,7 +56,13 @@ public class GameManager {
             session.setArenaName(arenaName);
             session.setGameState(GameState.WAITING);
             session.setStartTime(System.currentTimeMillis());
+            
+            String instanceName = plugin.getWorldManager().generateInstanceName(arenaName);
+            session.setInstanceWorldName(instanceName);
+            
             activeSessions.put(arenaName, session);
+            
+            plugin.getWorldManager().loadArenaInstance(arena, instanceName);
         }
 
         if (session.getPlayers().size() >= plugin.getConfigManager().getMaxPlayersPerGame()) {
@@ -77,6 +78,7 @@ public class GameManager {
         }
 
         player.sendMessage(ChatColor.GREEN + "Joined arena: " + arenaName);
+        player.sendMessage(ChatColor.YELLOW + "Players: " + session.getPlayers().size() + "/" + plugin.getConfigManager().getMaxPlayersPerGame());
 
         if (session.getPlayers().size() >= 2 && session.getGameState() == GameState.WAITING) {
             startCountdown(arenaName, session);
@@ -94,7 +96,7 @@ public class GameManager {
         if (session != null) {
             session.removePlayer(player.getUniqueId());
             if (session.getPlayers().isEmpty()) {
-                activeSessions.remove(arenaName);
+                endGame(arenaName, session);
             }
         }
 
@@ -124,31 +126,28 @@ public class GameManager {
         }
     }
 
-    public void createGame(String arenaName) {
-        if (!activeSessions.containsKey(arenaName)) {
-            GameSession session = new GameSession();
-            session.setArenaName(arenaName);
-            session.setGameState(GameState.WAITING);
-            activeSessions.put(arenaName, session);
-        }
-    }
-
-    public void removeGame(String arenaName) {
-        GameSession session = activeSessions.remove(arenaName);
-        if (session != null) {
-            for (UUID playerId : session.getPlayers()) {
-                playerToSession.remove(playerId);
-                Player player = Bukkit.getPlayer(playerId);
-                if (player != null) {
-                    player.teleport(Bukkit.getWorlds().get(0).getSpawnLocation());
-                }
+    public void endGame(String arenaName, GameSession session) {
+        activeSessions.remove(arenaName);
+        
+        for (UUID playerId : session.getPlayers()) {
+            playerToSession.remove(playerId);
+            Player player = Bukkit.getPlayer(playerId);
+            if (player != null) {
+                player.teleport(Bukkit.getWorlds().get(0).getSpawnLocation());
             }
+        }
+
+        if (session.getInstanceWorldName() != null) {
+            plugin.getWorldManager().unloadArenaInstance(session.getInstanceWorldName());
         }
     }
 
     public void shutdown() {
         for (String arenaName : new java.util.ArrayList<>(activeSessions.keySet())) {
-            removeGame(arenaName);
+            GameSession session = activeSessions.get(arenaName);
+            if (session != null) {
+                endGame(arenaName, session);
+            }
         }
         activeSessions.clear();
         playerToSession.clear();
@@ -172,7 +171,7 @@ public class GameManager {
                     session.setGameState(GameState.RUNNING);
                     session.setStartTime(System.currentTimeMillis());
 
-                    com.luckyrace.data.Arena arena = plugin.getArenaManager().getArena(arenaName);
+                    com.eaglestudios.data.Arena arena = plugin.getArenaManager().getArena(arenaName);
                     for (UUID playerId : session.getPlayers()) {
                         Player player = Bukkit.getPlayer(playerId);
                         if (player != null) {

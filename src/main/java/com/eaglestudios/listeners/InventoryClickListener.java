@@ -1,7 +1,7 @@
-package com.luckyrace.listeners;
+package com.eaglestudios.listeners;
 
-import com.luckyrace.LuckyBlockRace;
-import com.luckyrace.data.Arena;
+import com.eaglestudios.LuckyBlockRace;
+import com.eaglestudios.data.Arena;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -69,7 +69,7 @@ public class InventoryClickListener implements Listener {
                 }
                 case "Add Checkpoint" -> {
                     int order = arena.getCheckpoints().size() + 1;
-                    arena.getCheckpoints().add(new com.luckyrace.data.Checkpoint(order, player.getLocation()));
+                    arena.getCheckpoints().add(new com.eaglestudios.data.Checkpoint(order, player.getLocation()));
                     plugin.getArenaManager().saveArena(arena);
                     player.sendMessage(ChatColor.GREEN + "Checkpoint " + order + " added!");
                 }

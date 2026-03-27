@@ -1,6 +1,6 @@
-package com.luckyrace;
+package com.eaglestudios;
 
-import com.luckyrace.data.Arena;
+import com.eaglestudios.data.Arena;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.configuration.file.FileConfiguration;
 import org.bukkit.configuration.file.YamlConfiguration;

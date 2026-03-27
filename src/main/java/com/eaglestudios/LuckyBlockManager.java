@@ -1,7 +1,7 @@
-package com.luckyrace;
+package com.eaglestudios;
 
-import com.luckyrace.data.Arena;
-import com.luckyrace.data.GameSession;
+import com.eaglestudios.data.Arena;
+import com.eaglestudios.data.GameSession;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;

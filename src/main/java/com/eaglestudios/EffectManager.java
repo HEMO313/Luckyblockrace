@@ -1,4 +1,4 @@
-package com.luckyrace;
+package com.eaglestudios;
 
 import com.cryptomorin.xseries.XPotion;
 import com.cryptomorin.xseries.XSound;

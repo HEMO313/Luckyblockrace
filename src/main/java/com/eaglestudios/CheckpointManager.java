@@ -1,6 +1,6 @@
-package com.luckyrace;
+package com.eaglestudios;
 
-import com.luckyrace.data.Checkpoint;
+import com.eaglestudios.data.Checkpoint;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.ChatColor;
 import org.bukkit.Location;

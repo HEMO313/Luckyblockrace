@@ -1,7 +1,7 @@
-package com.luckyrace;
+package com.eaglestudios;
 
-import com.luckyrace.commands.LuckyRaceCommand;
-import com.luckyrace.listeners.*;
+import com.eaglestudios.commands.LuckyRaceCommand;
+import com.eaglestudios.listeners.*;
 import lombok.Getter;
 import org.bukkit.plugin.java.JavaPlugin;
 

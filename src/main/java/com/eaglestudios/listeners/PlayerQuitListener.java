@@ -1,6 +1,6 @@
-package com.luckyrace.listeners;
+package com.eaglestudios.listeners;
 
-import com.luckyrace.LuckyBlockRace;
+import com.eaglestudios.LuckyBlockRace;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerQuitEvent;

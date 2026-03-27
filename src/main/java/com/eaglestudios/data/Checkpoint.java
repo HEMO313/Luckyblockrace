@@ -1,4 +1,4 @@
-package com.luckyrace.data;
+package com.eaglestudios.data;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

@@ -1,10 +1,9 @@
-package com.luckyrace.data;
+package com.eaglestudios.data;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.bukkit.entity.Player;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -20,7 +19,7 @@ public class GameSession {
     private GameState gameState = GameState.WAITING;
     private Set<UUID> players = new HashSet<>();
     private long startTime;
-    private String worldName;
+    private String instanceWorldName;
 
     public boolean isPlayerInGame(UUID playerId) {
         return players.contains(playerId);
