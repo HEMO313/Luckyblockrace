@@ -1,5 +1,6 @@
 package com.eaglestudios;
 
+import com.cryptomorin.xseries.XMaterial;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.FileConfiguration;
 
@@ -8,12 +9,9 @@ public class ConfigManager {
     private final LuckyBlockRace plugin;
     private Material luckyBlockMaterial;
     private int maxPlayersPerGame;
-    private int trackLength;
-    private int trackWidth;
-    private int luckyBlockFrequency;
-    private int finishLineZ;
-    private int gameTimeLimit;
-    private int winReward;
+    private int minPlayersPerGame;
+    private int countdownSeconds;
+    private int gameDurationSeconds;
 
     public ConfigManager(LuckyBlockRace plugin) {
         this.plugin = plugin;
@@ -23,48 +21,29 @@ public class ConfigManager {
         plugin.reloadConfig();
         FileConfiguration config = plugin.getConfig();
 
-        if (!config.contains("luckyBlockMaterial")) {
-            config.set("luckyBlockMaterial", "SPONGE");
-        }
-        if (!config.contains("maxPlayersPerGame")) {
-            config.set("maxPlayersPerGame", 8);
-        }
-        if (!config.contains("trackLength")) {
-            config.set("trackLength", 100);
-        }
-        if (!config.contains("trackWidth")) {
-            config.set("trackWidth", 5);
-        }
-        if (!config.contains("luckyBlockFrequency")) {
-            config.set("luckyBlockFrequency", 3);
-        }
-        if (!config.contains("finishLineZ")) {
-            config.set("finishLineZ", 100);
-        }
-        if (!config.contains("gameTimeLimit")) {
-            config.set("gameTimeLimit", 300);
-        }
-        if (!config.contains("winReward")) {
-            config.set("winReward", 100);
-        }
+        config.addDefault("min-players", 2);
+        config.addDefault("max-players", 16);
+        config.addDefault("countdown-seconds", 10);
+        config.addDefault("game-duration-seconds", 300);
+        config.addDefault("lucky-block.material", "SPONGE");
 
+        config.options().copyDefaults(true);
         plugin.saveConfig();
 
-        String materialName = config.getString("luckyBlockMaterial", "SPONGE");
-        Material matched = Material.matchMaterial(materialName);
-        this.luckyBlockMaterial = matched != null ? matched : Material.SPONGE;
+        this.minPlayersPerGame = config.getInt("min-players", 2);
+        this.maxPlayersPerGame = config.getInt("max-players", 16);
+        this.countdownSeconds = config.getInt("countdown-seconds", 10);
+        this.gameDurationSeconds = config.getInt("game-duration-seconds", 300);
 
-        this.maxPlayersPerGame = config.getInt("maxPlayersPerGame", 8);
-        this.trackLength = config.getInt("trackLength", 100);
-        this.trackWidth = config.getInt("trackWidth", 5);
-        this.luckyBlockFrequency = config.getInt("luckyBlockFrequency", 3);
-        this.finishLineZ = config.getInt("finishLineZ", 100);
-        this.gameTimeLimit = config.getInt("gameTimeLimit", 300);
-        this.winReward = config.getInt("winReward", 100);
+        String materialName = config.getString("lucky-block.material", "SPONGE");
+        this.luckyBlockMaterial = XMaterial.matchXMaterial(materialName)
+                .map(XMaterial::parseMaterial)
+                .orElse(Material.SPONGE);
     }
 
     public void reloadConfigs() {
         loadConfig();
+        plugin.getArenaManager().loadArenas();
     }
 
     public Material getLuckyBlockMaterial() {
@@ -75,27 +54,15 @@ public class ConfigManager {
         return maxPlayersPerGame;
     }
 
-    public int getTrackLength() {
-        return trackLength;
+    public int getMinPlayersPerGame() {
+        return minPlayersPerGame;
     }
 
-    public int getTrackWidth() {
-        return trackWidth;
+    public int getCountdownSeconds() {
+        return countdownSeconds;
     }
 
-    public int getLuckyBlockFrequency() {
-        return luckyBlockFrequency;
-    }
-
-    public int getFinishLineZ() {
-        return finishLineZ;
-    }
-
-    public int getGameTimeLimit() {
-        return gameTimeLimit;
-    }
-
-    public int getWinReward() {
-        return winReward;
+    public int getGameDurationSeconds() {
+        return gameDurationSeconds;
     }
 }

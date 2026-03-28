@@ -23,6 +23,7 @@ public class LuckyBlockRace extends JavaPlugin {
 
         configManager = new ConfigManager(this);
         configManager.loadConfig();
+
         arenaManager = new ArenaManager(this);
         arenaManager.loadArenas();
         effectManager = new EffectManager(this);

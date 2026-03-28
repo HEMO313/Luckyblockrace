@@ -1,5 +1,6 @@
 package com.eaglestudios;
 
+import com.cryptomorin.xseries.XMaterial;
 import com.eaglestudios.data.Arena;
 import lombok.RequiredArgsConstructor;
 import org.bukkit.Bukkit;
@@ -24,15 +25,18 @@ public class GuiManager {
         for (Arena arena : plugin.getArenaManager().getArenas()) {
             if (slot >= 27) break;
 
-            ItemStack item = new ItemStack(Material.GRASS_BLOCK);
+            Material mat = XMaterial.matchXMaterial("GRASS_BLOCK").map(XMaterial::parseMaterial).orElse(Material.STONE);
+            ItemStack item = new ItemStack(mat);
             ItemMeta meta = item.getItemMeta();
-            meta.setDisplayName(ChatColor.YELLOW + arena.getDisplayName());
-            meta.setLore(Arrays.asList(
-                ChatColor.GRAY + "Status: " + (arena.isEnabled() ? ChatColor.GREEN + "Enabled" : ChatColor.RED + "Disabled"),
-                ChatColor.GRAY + "Checkpoints: " + arena.getCheckpoints().size(),
-                ChatColor.GRAY + "Lucky Blocks: " + arena.getLuckyBlockLocations().size()
-            ));
-            item.setItemMeta(meta);
+            if (meta != null) {
+                meta.setDisplayName(ChatColor.YELLOW + arena.getDisplayName());
+                meta.setLore(Arrays.asList(
+                    ChatColor.GRAY + "Status: " + (arena.isEnabled() ? ChatColor.GREEN + "Enabled" : ChatColor.RED + "Disabled"),
+                    ChatColor.GRAY + "Checkpoints: " + arena.getCheckpoints().size(),
+                    ChatColor.GRAY + "Lucky Blocks: " + arena.getLuckyBlockLocations().size()
+                ));
+                item.setItemMeta(meta);
+            }
 
             inventory.setItem(slot++, item);
         }
@@ -43,40 +47,59 @@ public class GuiManager {
     public void openSetupGUI(Player player, Arena arena) {
         Inventory inventory = Bukkit.createInventory(null, 27, ChatColor.GOLD + "Setup: " + arena.getName());
 
-        ItemStack spawnItem = new ItemStack(Material.COMPASS);
+        Material compassMat = XMaterial.matchXMaterial("COMPASS").map(XMaterial::parseMaterial).orElse(Material.STONE);
+        ItemStack spawnItem = new ItemStack(compassMat);
         ItemMeta spawnMeta = spawnItem.getItemMeta();
-        spawnMeta.setDisplayName(ChatColor.GREEN + "Set Spawn Location");
-        spawnItem.setItemMeta(spawnMeta);
+        if (spawnMeta != null) {
+            spawnMeta.setDisplayName(ChatColor.GREEN + "Set Spawn Location");
+            spawnItem.setItemMeta(spawnMeta);
+        }
         inventory.setItem(0, spawnItem);
 
-        ItemStack lobbyItem = new ItemStack(Material.BEDROCK);
+        Material bedrockMat = XMaterial.matchXMaterial("BEDROCK").map(XMaterial::parseMaterial).orElse(Material.STONE);
+        ItemStack lobbyItem = new ItemStack(bedrockMat);
         ItemMeta lobbyMeta = lobbyItem.getItemMeta();
-        lobbyMeta.setDisplayName(ChatColor.BLUE + "Set Lobby Location");
-        lobbyItem.setItemMeta(lobbyMeta);
+        if (lobbyMeta != null) {
+            lobbyMeta.setDisplayName(ChatColor.BLUE + "Set Lobby Location");
+            lobbyItem.setItemMeta(lobbyMeta);
+        }
         inventory.setItem(1, lobbyItem);
 
-        ItemStack checkpointItem = new ItemStack(Material.STONE_BUTTON);
+        Material buttonMat = XMaterial.matchXMaterial("STONE_BUTTON").map(XMaterial::parseMaterial).orElse(Material.STONE);
+        ItemStack checkpointItem = new ItemStack(buttonMat);
         ItemMeta checkpointMeta = checkpointItem.getItemMeta();
-        checkpointMeta.setDisplayName(ChatColor.YELLOW + "Add Checkpoint");
-        checkpointItem.setItemMeta(checkpointMeta);
+        if (checkpointMeta != null) {
+            checkpointMeta.setDisplayName(ChatColor.YELLOW + "Add Checkpoint");
+            checkpointItem.setItemMeta(checkpointMeta);
+        }
         inventory.setItem(2, checkpointItem);
 
-        ItemStack luckyBlockItem = new ItemStack(Material.SPONGE);
+        Material spongeMat = XMaterial.matchXMaterial("SPONGE").map(XMaterial::parseMaterial).orElse(Material.STONE);
+        ItemStack luckyBlockItem = new ItemStack(spongeMat);
         ItemMeta luckyMeta = luckyBlockItem.getItemMeta();
-        luckyMeta.setDisplayName(ChatColor.GOLD + "Add Lucky Block");
-        luckyBlockItem.setItemMeta(luckyMeta);
+        if (luckyMeta != null) {
+            luckyMeta.setDisplayName(ChatColor.GOLD + "Add Lucky Block");
+            luckyBlockItem.setItemMeta(luckyMeta);
+        }
         inventory.setItem(3, luckyBlockItem);
 
-        ItemStack toggleItem = new ItemStack(arena.isEnabled() ? Material.GREEN_WOOL : Material.RED_WOOL);
+        String woolName = arena.isEnabled() ? "GREEN_WOOL" : "RED_WOOL";
+        Material woolMat = XMaterial.matchXMaterial(woolName).map(XMaterial::parseMaterial).orElse(Material.STONE);
+        ItemStack toggleItem = new ItemStack(woolMat);
         ItemMeta toggleMeta = toggleItem.getItemMeta();
-        toggleMeta.setDisplayName(ChatColor.AQUA + "Toggle Arena");
-        toggleItem.setItemMeta(toggleMeta);
+        if (toggleMeta != null) {
+            toggleMeta.setDisplayName(ChatColor.AQUA + "Toggle Arena");
+            toggleItem.setItemMeta(toggleMeta);
+        }
         inventory.setItem(4, toggleItem);
 
-        ItemStack saveItem = new ItemStack(Material.WRITABLE_BOOK);
+        Material bookMat = XMaterial.matchXMaterial("WRITABLE_BOOK").map(XMaterial::parseMaterial).orElse(Material.STONE);
+        ItemStack saveItem = new ItemStack(bookMat);
         ItemMeta saveMeta = saveItem.getItemMeta();
-        saveMeta.setDisplayName(ChatColor.GREEN + "Save Arena");
-        saveItem.setItemMeta(saveMeta);
+        if (saveMeta != null) {
+            saveMeta.setDisplayName(ChatColor.GREEN + "Save Arena");
+            saveItem.setItemMeta(saveMeta);
+        }
         inventory.setItem(26, saveItem);
 
         player.openInventory(inventory);

@@ -1,18 +1,17 @@
 package com.eaglestudios;
 
+import com.cryptomorin.xseries.XMaterial;
 import com.cryptomorin.xseries.XPotion;
 import com.cryptomorin.xseries.XSound;
 import org.bukkit.ChatColor;
 import org.bukkit.Color;
 import org.bukkit.FireworkEffect;
 import org.bukkit.Location;
-import org.bukkit.Material;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Firework;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.FireworkMeta;
-import org.bukkit.potion.PotionEffect;
 
 import java.util.Random;
 
@@ -49,7 +48,8 @@ public class EffectManager {
                 break;
 
             case 3:
-                Location newLoc = player.getLocation().add(0, 0, 5);
+                Location newLoc = player.getLocation().add(player.getLocation().getDirection().multiply(5));
+                newLoc.setY(player.getLocation().getY());
                 player.teleport(newLoc);
                 player.sendMessage(ChatColor.LIGHT_PURPLE + "Teleported forward!");
                 XSound.matchXSound("ENTITY_ENDERMAN_TELEPORT").ifPresent(s -> s.play(player));
@@ -92,23 +92,32 @@ public class EffectManager {
 
     private void giveRandomItem(Player player) {
         int itemType = random.nextInt(5);
+        ItemStack item = null;
 
         switch (itemType) {
             case 0:
-                player.getInventory().addItem(new ItemStack(Material.DIAMOND, 1));
+                item = XMaterial.matchXMaterial("DIAMOND").map(XMaterial::parseItem).orElse(null);
                 break;
             case 1:
-                player.getInventory().addItem(new ItemStack(Material.IRON_INGOT, 5));
+                item = XMaterial.matchXMaterial("IRON_INGOT").map(XMaterial::parseItem).orElse(null);
+                if (item != null) item.setAmount(5);
                 break;
             case 2:
-                player.getInventory().addItem(new ItemStack(Material.GOLD_INGOT, 3));
+                item = XMaterial.matchXMaterial("GOLD_INGOT").map(XMaterial::parseItem).orElse(null);
+                if (item != null) item.setAmount(3);
                 break;
             case 3:
-                player.getInventory().addItem(new ItemStack(Material.APPLE, 5));
+                item = XMaterial.matchXMaterial("APPLE").map(XMaterial::parseItem).orElse(null);
+                if (item != null) item.setAmount(5);
                 break;
             case 4:
-                player.getInventory().addItem(new ItemStack(Material.ARROW, 10));
+                item = XMaterial.matchXMaterial("ARROW").map(XMaterial::parseItem).orElse(null);
+                if (item != null) item.setAmount(10);
                 break;
+        }
+
+        if (item != null) {
+            player.getInventory().addItem(item);
         }
     }
 

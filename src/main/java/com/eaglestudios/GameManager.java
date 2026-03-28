@@ -1,5 +1,7 @@
 package com.eaglestudios;
 
+import com.cryptomorin.xseries.XSound;
+import com.eaglestudios.data.Arena;
 import com.eaglestudios.data.GameSession;
 import com.eaglestudios.data.GameState;
 import org.bukkit.Bukkit;
@@ -7,8 +9,9 @@ import org.bukkit.ChatColor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.scheduler.BukkitRunnable;
-import org.bukkit.scoreboard.ScoreboardManager;
+import org.bukkit.scheduler.BukkitTask;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -18,11 +21,13 @@ public class GameManager {
     private final LuckyBlockRace plugin;
     private final Map<String, GameSession> activeSessions;
     private final Map<UUID, String> playerToSession;
+    private final Map<String, BukkitTask> countdownTasks;
 
     public GameManager(LuckyBlockRace plugin) {
         this.plugin = plugin;
         this.activeSessions = new HashMap<>();
         this.playerToSession = new HashMap<>();
+        this.countdownTasks = new HashMap<>();
     }
 
     public GameSession getPlayerSession(UUID playerId) {
@@ -39,7 +44,7 @@ public class GameManager {
             return;
         }
 
-        com.eaglestudios.data.Arena arena = plugin.getArenaManager().getArena(arenaName);
+        Arena arena = plugin.getArenaManager().getArena(arenaName);
         if (arena == null) {
             player.sendMessage(ChatColor.RED + "Arena not found: " + arenaName);
             return;
@@ -50,18 +55,23 @@ public class GameManager {
             return;
         }
 
+        if (arena.getSpawnLocation() == null || arena.getLobbyLocation() == null) {
+            player.sendMessage(ChatColor.RED + "This arena is not fully configured!");
+            return;
+        }
+
         GameSession session = activeSessions.get(arenaName);
         if (session == null) {
             session = new GameSession();
             session.setArenaName(arenaName);
             session.setGameState(GameState.WAITING);
             session.setStartTime(System.currentTimeMillis());
-            
+
             String instanceName = plugin.getWorldManager().generateInstanceName(arenaName);
             session.setInstanceWorldName(instanceName);
-            
+
             activeSessions.put(arenaName, session);
-            
+
             plugin.getWorldManager().loadArenaInstance(arena, instanceName);
         }
 
@@ -77,10 +87,14 @@ public class GameManager {
             player.teleport(arena.getLobbyLocation());
         }
 
-        player.sendMessage(ChatColor.GREEN + "Joined arena: " + arenaName);
+        player.sendMessage(ChatColor.GREEN + "Joined arena: " + arena.getDisplayName());
         player.sendMessage(ChatColor.YELLOW + "Players: " + session.getPlayers().size() + "/" + plugin.getConfigManager().getMaxPlayersPerGame());
 
-        if (session.getPlayers().size() >= 2 && session.getGameState() == GameState.WAITING) {
+        XSound.matchXSound("BLOCK_NOTE_BLOCK_PLING").ifPresent(s -> s.play(player));
+
+        broadcastToSession(session, ChatColor.YELLOW + player.getName() + " joined the game! (" + session.getPlayers().size() + "/" + plugin.getConfigManager().getMaxPlayersPerGame() + ")");
+
+        if (session.getPlayers().size() >= plugin.getConfigManager().getMinPlayersPerGame() && session.getGameState() == GameState.WAITING) {
             startCountdown(arenaName, session);
         }
     }
@@ -88,24 +102,29 @@ public class GameManager {
     public void leaveGame(Player player) {
         String arenaName = playerToSession.get(player.getUniqueId());
         if (arenaName == null) {
-            player.sendMessage(ChatColor.RED + "You are not in a game!");
             return;
         }
 
         GameSession session = activeSessions.get(arenaName);
         if (session != null) {
             session.removePlayer(player.getUniqueId());
+
+            broadcastToSession(session, ChatColor.YELLOW + player.getName() + " left the game.");
+
             if (session.getPlayers().isEmpty()) {
                 endGame(arenaName, session);
+            } else if (session.getPlayers().size() < plugin.getConfigManager().getMinPlayersPerGame() && session.getGameState() == GameState.STARTING) {
+                cancelCountdown(arenaName);
+                session.setGameState(GameState.WAITING);
+                broadcastToSession(session, ChatColor.RED + "Not enough players! Countdown cancelled.");
             }
         }
 
         playerToSession.remove(player.getUniqueId());
-        player.sendMessage(ChatColor.YELLOW + "Left the game.");
 
         player.teleport(Bukkit.getWorlds().get(0).getSpawnLocation());
 
-        ScoreboardManager manager = Bukkit.getScoreboardManager();
+        org.bukkit.scoreboard.ScoreboardManager manager = Bukkit.getScoreboardManager();
         if (manager != null) {
             player.setScoreboard(manager.getNewScoreboard());
         }
@@ -127,23 +146,28 @@ public class GameManager {
     }
 
     public void endGame(String arenaName, GameSession session) {
+        cancelCountdown(arenaName);
+
         activeSessions.remove(arenaName);
-        
-        for (UUID playerId : session.getPlayers()) {
+
+        for (UUID playerId : new ArrayList<>(session.getPlayers())) {
             playerToSession.remove(playerId);
             Player player = Bukkit.getPlayer(playerId);
             if (player != null) {
                 player.teleport(Bukkit.getWorlds().get(0).getSpawnLocation());
+                player.sendMessage(ChatColor.GOLD + "Game ended!");
             }
         }
 
         if (session.getInstanceWorldName() != null) {
-            plugin.getWorldManager().unloadArenaInstance(session.getInstanceWorldName());
+            Bukkit.getScheduler().runTaskLater(plugin, () -> {
+                plugin.getWorldManager().unloadArenaInstance(session.getInstanceWorldName());
+            }, 40L);
         }
     }
 
     public void shutdown() {
-        for (String arenaName : new java.util.ArrayList<>(activeSessions.keySet())) {
+        for (String arenaName : new ArrayList<>(activeSessions.keySet())) {
             GameSession session = activeSessions.get(arenaName);
             if (session != null) {
                 endGame(arenaName, session);
@@ -151,19 +175,23 @@ public class GameManager {
         }
         activeSessions.clear();
         playerToSession.clear();
+        countdownTasks.values().forEach(BukkitTask::cancel);
+        countdownTasks.clear();
     }
 
     private void startCountdown(String arenaName, GameSession session) {
         session.setGameState(GameState.STARTING);
 
-        new BukkitRunnable() {
-            int countdown = 10;
+        BukkitTask task = new BukkitRunnable() {
+            int countdown = plugin.getConfigManager().getCountdownSeconds();
 
             @Override
             public void run() {
-                if (session.getPlayers().isEmpty()) {
+                if (session.getPlayers().size() < plugin.getConfigManager().getMinPlayersPerGame()) {
                     session.setGameState(GameState.WAITING);
+                    broadcastToSession(session, ChatColor.RED + "Not enough players! Countdown cancelled.");
                     cancel();
+                    countdownTasks.remove(arenaName);
                     return;
                 }
 
@@ -171,7 +199,7 @@ public class GameManager {
                     session.setGameState(GameState.RUNNING);
                     session.setStartTime(System.currentTimeMillis());
 
-                    com.eaglestudios.data.Arena arena = plugin.getArenaManager().getArena(arenaName);
+                    Arena arena = plugin.getArenaManager().getArena(arenaName);
                     for (UUID playerId : session.getPlayers()) {
                         Player player = Bukkit.getPlayer(playerId);
                         if (player != null) {
@@ -179,21 +207,43 @@ public class GameManager {
                                 player.teleport(arena.getSpawnLocation());
                             }
                             player.sendMessage(ChatColor.GREEN + "GO! The race has started!");
+                            XSound.matchXSound("ENTITY_ENDER_DRAGON_GROWL").ifPresent(s -> s.play(player));
                         }
                     }
                     cancel();
+                    countdownTasks.remove(arenaName);
                     return;
                 }
+
+                broadcastToSession(session, ChatColor.YELLOW + "Game starting in " + ChatColor.GOLD + countdown + ChatColor.YELLOW + " seconds...");
 
                 for (UUID playerId : session.getPlayers()) {
                     Player player = Bukkit.getPlayer(playerId);
                     if (player != null) {
-                        player.sendMessage(ChatColor.YELLOW + "Game starting in " + countdown + " seconds...");
+                        XSound.matchXSound("BLOCK_NOTE_BLOCK_HAT").ifPresent(s -> s.play(player));
                     }
                 }
 
                 countdown--;
             }
         }.runTaskTimer(plugin, 0L, 20L);
+
+        countdownTasks.put(arenaName, task);
+    }
+
+    private void cancelCountdown(String arenaName) {
+        BukkitTask task = countdownTasks.remove(arenaName);
+        if (task != null) {
+            task.cancel();
+        }
+    }
+
+    private void broadcastToSession(GameSession session, String message) {
+        for (UUID playerId : session.getPlayers()) {
+            Player player = Bukkit.getPlayer(playerId);
+            if (player != null) {
+                player.sendMessage(message);
+            }
+        }
     }
 }
